@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gieo quẻ Kinh Dịch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: trang nghiêm, tĩnh, như một bàn gieo quẻ trong đền
+   IDEA: mặt bàn sơn mài đỏ son, ba đồng xu đồng và quẻ được vạch dần từ dưới lên
+   PICTURE: ba đồng xu lớn lật khi gieo + sáu vạch quẻ dựng dần bên cạnh
+   COLOUR and TYPE: đỏ son #7d1a12 trùm màn đầu, vàng đồng #e3b94f nhấn, nền trắng/mực bên dưới; Noto Serif Display + Be Vietnam Pro
+   LAYOUT: bàn gieo full-width trên cùng, kết quả ngay dưới, rồi tra cứu 64 quẻ, lịch sử, cách gieo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100e);--ink:light-dark(#22160f,#f1e8dc);--mut:light-dark(#6c5a4c,#b9a796);--line:light-dark(#e9dfd3,#33261f);--card:light-dark(#faf6f1,#1e1714);--red:#7d1a12;--red2:#5e120c;--gold:#e3b94f;--goldk:light-dark(#9a6b10,#e3b94f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif Display","Noto Serif","Times New Roman",serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* bàn gieo */
+.table{background:radial-gradient(120% 90% at 30% 20%,#9a2418 0,var(--red) 45%,var(--red2) 100%);color:#fbefe0}
+.table h1{font-size:clamp(34px,5vw,52px);color:#fff4e2}
+.sub{color:#f0d9c0;max-width:62ch;margin:10px 0 22px}
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.q{width:100%;font:16px/1.5 inherit;font-family:inherit;padding:12px 14px;border-radius:10px;border:1px solid #c0573f;background:rgba(0,0,0,.22);color:#fff;resize:vertical;min-height:52px}
+.q::placeholder{color:#e2bfa6}
+.coins{display:flex;gap:clamp(12px,3vw,28px);justify-content:center;margin:26px 0 8px;perspective:600px}
+.coin{width:clamp(78px,15vw,118px);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#ffe7a3,#e3b94f 40%,#a57422 100%);box-shadow:0 10px 18px rgba(0,0,0,.35),inset 0 -6px 10px rgba(0,0,0,.25),inset 0 3px 6px rgba(255,255,255,.5);display:grid;place-items:center;transition:transform .5s}
+.coin::before{content:"";width:28%;aspect-ratio:1;background:var(--red2);border:3px solid #b8862a;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.coin.am{background:radial-gradient(circle at 35% 30%,#d9b77a,#9d7537 45%,#5f4219 100%)}
+.coin b{position:absolute;font:600 12px "Be Vietnam Pro";color:#4a2d07;letter-spacing:.02em}
+.coin b:nth-child(1){top:12%}.coin b:nth-child(2){bottom:12%}
+.coin.am b{color:#2e1c06}
+.coin.flip{animation:flip .55s ease-out}
+@keyframes flip{0%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(540deg) translateY(-34px)}100%{transform:rotateY(1080deg) translateY(0)}}
+.ctag{display:flex;justify-content:center;gap:clamp(12px,3vw,28px);font-size:14px;color:#f3d9b9}
+.ctag span{width:clamp(78px,15vw,118px);text-align:center}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{min-height:46px;padding:10px 20px;border-radius:999px;border:0;background:var(--gold);color:#3a2205;font-weight:600}
+.btn.ghost{background:transparent;color:#fbe6c8;border:1px solid #d98f6c}
+.btn:disabled{opacity:.5;cursor:default}
+.mode{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.mode button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #c66a4f;background:transparent;color:#f6dcc1;font-size:14px}
+.mode button[aria-pressed=true]{background:#fbefe0;color:var(--red2);border-color:#fbefe0}
+.manual{display:none;margin-top:16px}
+.manual p{margin:0 0 8px;font-size:14px;color:#f0d3b6}
+.manual .row{display:flex;gap:8px;flex-wrap:wrap}
+.manual button{min-height:46px;min-width:70px;border-radius:10px;border:1px solid #d98f6c;background:rgba(0,0,0,.2);color:#fff;padding:6px 12px}
+.board{background:rgba(0,0,0,.2);border:1px solid rgba(227,185,79,.35);border-radius:16px;padding:22px}
+.board h3{font-size:18px;color:#fbe1b3;margin-bottom:12px}
+.step{font-size:14px;color:#efcfb1;margin-top:12px}
+/* vạch quẻ */
+.hx{display:flex;flex-direction:column;gap:9px;width:100%;max-width:220px}
+.ln{display:flex;gap:18%;height:16px;position:relative}
+.ln i{flex:1;border-radius:3px;background:currentColor}
+.ln.empty i{background:rgba(227,185,79,.08);border:1px dashed rgba(227,185,79,.6)}
+.ln.mv::after{content:attr(data-m);position:absolute;right:-30px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:700;color:var(--gold)}
+.ln small{position:absolute;left:-46px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.75;width:40px;text-align:right}
+.board .hx{color:var(--gold);margin:0 auto;padding:0 34px 0 48px;max-width:320px;gap:12px}.board .ln{height:20px}
+/* kết quả */
+#res{display:none}
+.rhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:22px}
+.rhead h2{font-size:clamp(28px,4vw,40px)}
+.qline{color:var(--mut);font-style:italic;margin:6px 0 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.ch{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:start}
+.card .hx{color:var(--red);max-width:110px;gap:7px}
+:root[data-theme=dark] .card .hx{color:#e8775f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card .hx{color:#e8775f}}
+.card .ln{height:12px}.card .ln.mv::after{right:-22px;font-size:13px;color:var(--goldk)}
+.lab{font-size:13px;color:var(--mut);margin:0}
+.card h3{font-size:26px;margin:2px 0}
+.full{color:var(--mut);font-size:14px;margin:0 0 8px}
+.lv{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--lvb);color:#fff}
+.card p{margin:10px 0 0}
+.card .k{border-left:3px solid var(--gold);padding-left:12px}
+.rule{margin-top:20px;padding:18px 22px;border-radius:16px;background:light-dark(#fbf1dc,#2a2014);border:1px solid light-dark(#efd9a6,#4a3a20)}
+.rule h3{font-size:20px;margin-bottom:6px}
+.mvl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.mvl li{padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.mvl li.focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.mvl b{color:var(--goldk)}
+.racts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.racts .btn{background:var(--red);color:#fff}
+.racts .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{font-size:14px;color:var(--mut)}
+.yao{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.yao summary{cursor:pointer;font-weight:600;min-height:32px;color:var(--goldk)}
+.yao ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.yao li{font-size:15px;padding:6px 10px;border-radius:8px}
+.yao li.on{background:light-dark(#fbf1dc,#2a2014);outline:1px solid var(--gold)}
+.yao b{color:var(--goldk)}
+.mvl small{display:block;margin-top:4px}
+/* tra cứu */
+.sec h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:18px}
+.grid button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font-size:14px;line-height:1.25}
+.grid button:hover{border-color:var(--gold)}
+.grid .g{font-size:28px;color:var(--red);line-height:1}
+:root[data-theme=dark] .grid .g{color:#e8775f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .grid .g{color:#e8775f}}
+.grid small{display:block;color:var(--mut);font-size:12px}
+.search{margin-top:14px;width:min(100%,360px);font:16px inherit;font-family:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hist{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.hist button{width:100%;text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.hist time{color:var(--mut);font-size:13px;margin-right:8px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:16px}
+.how h3{font-size:20px;margin-bottom:6px}
+.how p,.how li{color:var(--mut)}
+.how table{border-collapse:collapse;width:100%;font-size:15px}
+.how td,.how th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;text-align:center}
+dialog{max-width:min(560px,92vw);border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(20,8,4,.6)}
+dialog .card{border:0}
+.x{float:right;min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink);font-size:22px}
+@media(max-width:760px){.stage{grid-template-columns:1fr}.board{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;align-items:center;padding:16px}.board h3{grid-column:1/-1;margin:0}.board .hx{padding:0 26px 0 40px;gap:7px;max-width:none}.board .ln{height:11px}.board .step{margin:0}.coins{margin:18px 0 6px}}
+@media(max-width:420px){.ch{grid-template-columns:80px minmax(0,1fr)}.card .hx{max-width:80px}}
+@media (prefers-reduced-motion:reduce){.coin.flip{animation:none}.coin{transition:none}}
+</style>
+</head>
+<body>
+<section class="band table">
+ <div class="wrap stage">
+  <div>
+   <h1>Gieo quẻ Kinh Dịch</h1>
+   <p class="sub">Tĩnh tâm, nghĩ rõ điều muốn hỏi, rồi gieo ba đồng xu sáu lần. Quẻ được vạch từ dưới lên, mỗi lần một hào.</p>
+   <textarea class="q" id="q" rows="2" placeholder="Điều bạn muốn hỏi (không bắt buộc), ví dụ: Có nên đổi việc trong năm tới?"></textarea>
+   <div class="mode" role="group" aria-label="Cách gieo" style="margin-top:16px">
+    <button id="mAuto" aria-pressed="true">Máy gieo xu</button>
+    <button id="mHand" aria-pressed="false">Tôi gieo xu thật</button>
+   </div>
+   <div class="coins" aria-hidden="true">
+    <div class="coin"><b></b><b></b></div><div class="coin"><b></b><b></b></div><div class="coin"><b></b><b></b></div>
+   </div>
+   <div class="ctag" id="ctag" aria-live="polite"><span></span><span></span><span></span></div>
+   <div class="acts" id="autoActs">
+    <button class="btn" id="toss">Gieo lần 1 / 6</button>
+    <button class="btn ghost" id="toss6">Gieo nhanh cả 6 lần</button>
+    <button class="btn ghost" id="reset">Gieo lại từ đầu</button>
+   </div>
+   <div class="manual" id="manual">
+    <p>Gieo 3 đồng xu thật, đếm số mặt <b>ngửa</b> rồi bấm:</p>
+    <div class="row">
+     <button data-h="0">0 ngửa</button><button data-h="1">1 ngửa</button><button data-h="2">2 ngửa</button><button data-h="3">3 ngửa</button>
+     <button data-h="-1" class="btn ghost" style="min-width:auto">Gieo lại từ đầu</button>
+    </div>
+   </div>
+  </div>
+  <div class="board">
+   <h3>Quẻ đang lập</h3>
+   <div class="hx" id="build"></div>
+   <p class="step" id="step">Chưa gieo hào nào. Hào đầu tiên là vạch dưới cùng.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="res" aria-live="polite">
+ <div class="wrap" id="resBody"></div>
+</section>
+
+<section class="band sec" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Tra cứu 64 quẻ</h2>
+  <p class="note">Bấm vào một quẻ để xem ý nghĩa. Có thể gõ tên để lọc, ví dụ "Thái", "Khảm".</p>
+  <input class="search" id="find" type="search" placeholder="Tìm tên quẻ…" aria-label="Tìm tên quẻ">
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<section class="band sec">
+ <div class="wrap">
+  <h2>Các lần gieo gần đây</h2>
+  <p class="note">Chỉ lưu trên trình duyệt của máy này, không gửi đi đâu.</p>
+  <ul class="hist" id="hist"></ul>
+ </div>
+</section>
+
+<section class="band sec" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Cách gieo và cách đọc quẻ</h2>
+  <div class="how">
+   <div>
+    <h3>Ba đồng xu, sáu lần</h3>
+    <p>Mặt ngửa tính 3 (dương), mặt sấp tính 2 (âm). Cộng ba đồng xu được một hào:</p>
+    <table><tr><th>Tổng</th><th>Xu</th><th>Hào</th></tr>
+     <tr><td>6</td><td>3 sấp</td><td>Lão âm – âm động, biến thành dương (×)</td></tr>
+     <tr><td>7</td><td>1 ngửa</td><td>Thiếu dương – vạch liền</td></tr>
+     <tr><td>8</td><td>2 ngửa</td><td>Thiếu âm – vạch đứt</td></tr>
+     <tr><td>9</td><td>3 ngửa</td><td>Lão dương – dương động, biến thành âm (○)</td></tr></table>
+   </div>
+   <div>
+    <h3>Quẻ chính, hào động, quẻ biến</h3>
+    <p>Sáu hào ghép thành quẻ chính, nói về tình thế hiện tại. Hào động là chỗ đang chuyển; đổi các hào động sang mặt ngược lại được quẻ biến, chỉ xu hướng sắp tới.</p>
+    <p>Hào dương gọi là Cửu, hào âm gọi là Lục; vị trí từ dưới lên là Sơ, Nhị, Tam, Tứ, Ngũ, Thượng.</p>
+   </div>
+   <div>
+    <h3>Nên nhớ</h3>
+    <p>Mỗi việc chỉ nên hỏi một lần, khi lòng đã tĩnh. Lời giải ở đây là bản tóm lược theo tinh thần Kinh Dịch, viết lại dễ hiểu, dùng để suy ngẫm và tham khảo. Đừng dùng nó thay cho lời khuyên của bác sĩ, luật sư hay chuyên gia tài chính.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<footer class="band">Gieo quẻ Kinh Dịch · chỉ để tham khảo và chiêm nghiệm</footer>
+
+<dialog id="dlg"><button class="x" id="dx" aria-label="Đóng">×</button><div id="dbody"></div></dialog>
+
+<script>
+{
+const TRI={7:['Càn','Thiên'],3:['Đoài','Trạch'],5:['Ly','Hỏa'],1:['Chấn','Lôi'],6:['Tốn','Phong'],2:['Khảm','Thủy'],4:['Cấn','Sơn'],0:['Khôn','Địa']};
+const ORD=[7,1,2,4,0,6,5,3];
+const KW=[[1,25,6,33,12,44,13,10],[34,51,40,62,16,32,55,54],[5,3,29,39,8,48,63,60],[26,27,4,52,23,18,22,41],[11,24,7,15,2,46,36,19],[9,42,59,53,20,57,37,61],[14,21,64,56,35,50,30,38],[43,17,47,31,45,28,49,58]];
+const POS={};KW.forEach((r,i)=>r.forEach((n,j)=>POS[n]=[ORD[i],ORD[j]]));
+const D=`Càn|Sáng tạo, cương kiện|5|Sức mạnh dồi dào như trời vận hành không ngừng. Thời vận hanh thông, có thể khởi sự việc lớn.|Tự cường không nghỉ, giữ chính trực. Đang lên cao càng phải tránh kiêu ngạo, vì lên đến cực thì dễ hối.
+Khôn|Nhu thuận, bao dung|4|Như đất rộng chở muôn vật. Thành công đến nhờ hỗ trợ, nuôi dưỡng, đi theo người dẫn đường đúng, không phải nhờ tranh phần đi đầu.|Mềm mỏng, kiên nhẫn, làm thật tốt phần việc của mình. Theo sau thì được, cố dẫn đầu thì lạc.
+Truân|Khó khăn buổi đầu|2|Như mầm cây đội đất: khởi đầu rối ren, nhiều trở ngại nhưng chứa sức sống mạnh.|Đừng vội đi xa. Củng cố nền tảng, sắp xếp từng việc, tìm người giúp sức.
+Mông|Non nớt, cần học|3|Suối dưới chân núi còn mờ mịt. Hiểu biết chưa đủ nên dễ hồ đồ.|Khiêm tốn học hỏi người có kinh nghiệm. Hỏi một lần thành tâm, đừng hỏi đi hỏi lại.
+Nhu|Chờ đợi|3|Mây đã lên trời mà mưa chưa xuống. Thời cơ chưa chín, phía trước có hiểm.|Bình tĩnh chờ, giữ sức, ăn ngủ điều độ. Giữ niềm tin thì kết quả sẽ đến.
+Tụng|Tranh chấp|2|Trời đi lên, nước chảy xuống: hai bên trái chiều. Dễ sinh bất hòa, kiện cáo.|Dừng ở giữa chừng thì tốt, theo đến cùng thì xấu. Nhờ người công tâm phân xử, tránh việc mạo hiểm.
+Sư|Đoàn quân, kỷ luật|3|Nước ẩn trong lòng đất: sức mạnh tập thể cần được tổ chức.|Cần người dẫn dắt có uy tín và kỷ luật rõ ràng. Chỉ hành động khi có lý do chính đáng.
+Tỷ|Gắn bó, đoàn kết|4|Nước trên mặt đất, hòa vào nhau. Thời của kết nối, liên minh.|Chủ động gắn bó với người tốt, đến sớm đừng chần chừ. Giữ lòng chân thành.
+Tiểu Súc|Tích nhỏ, bị kìm nhẹ|3|Gió thổi trên trời, mây dày mà chưa mưa. Sức mạnh đang bị kìm giữ tạm thời.|Tích lũy từng chút, trau dồi bản thân. Dùng mềm mỏng thay vì ép buộc.
+Lý|Bước đi thận trọng|3|Như giẫm lên đuôi hổ mà hổ không cắn. Hoàn cảnh có nguy nhưng qua được nếu cư xử đúng mực.|Giữ lễ độ, biết vị trí của mình, làm việc đàng hoàng thì an toàn.
+Thái|Thông suốt, yên vui|5|Trời đất giao hòa, trên dưới thông nhau. Thời kỳ yên ổn, mọi việc thuận lợi.|Tận dụng thời cơ để xây dựng. Nhớ rằng thịnh rồi sẽ suy, đừng chủ quan.
+Bĩ|Bế tắc|1|Trời đất không giao, trên dưới cách biệt. Việc khó thông, người tốt bị lấn át.|Thu mình, giữ đức, không ham danh lợi lúc này. Chờ thời vận đổi.
+Đồng Nhân|Cùng chí hướng|4|Lửa sáng dưới trời: mọi người chung lý tưởng. Thuận cho hợp tác.|Mở lòng hợp tác rộng, công khai minh bạch. Tránh bè phái, thiên vị.
+Đại Hữu|Sở hữu lớn|5|Mặt trời trên cao chiếu khắp. Thịnh vượng, có được nhiều thứ.|Giàu mà khiêm, ngăn điều xấu, nêu điều tốt. Biết chia sẻ thì giữ được lâu.
+Khiêm|Khiêm tốn|5|Núi cao mà ở dưới đất. Khiêm nhường thì việc gì cũng tốt và có kết quả.|Bớt chỗ thừa bù chỗ thiếu, đối xử công bằng. Không khoe khoang công lao.
+Dự|Vui vẻ, hứng khởi|4|Sấm ra khỏi đất, vạn vật hân hoan. Thuận để khởi sự, huy động mọi người.|Chuẩn bị chu đáo rồi hãy vui hưởng. Đừng sa vào hưởng lạc mà quên việc.
+Tùy|Theo, thích ứng|4|Sấm ẩn trong đầm, biết nghỉ đúng lúc. Thời của tùy cơ ứng biến.|Đi theo điều đúng, linh hoạt nhưng giữ nguyên tắc. Biết nghỉ ngơi.
+Cổ|Sửa chỗ hư hỏng|3|Gió dưới chân núi, đồ để lâu sinh sâu mọt. Có sai lầm cũ cần chấn chỉnh.|Mạnh dạn sửa cái hỏng. Suy xét kỹ trước khi làm và sau khi làm.
+Lâm|Đến gần, đang lên|4|Đất cao nhìn xuống đầm. Thế đang lên, điều tốt đang tới.|Nắm lấy đà thuận lợi, quan tâm người dưới. Thời thuận không kéo dài mãi.
+Quán|Quan sát|3|Gió thổi khắp mặt đất. Thời để nhìn, xem xét, suy ngẫm hơn là hành động.|Quan sát kỹ người và việc, tự xét mình. Làm gương bằng sự nghiêm trang.
+Phệ Hạp|Cắn vỡ trở ngại|3|Có vật chắn giữa miệng, phải cắn vỡ mới khép được. Cần xử lý dứt khoát chướng ngại.|Rõ ràng, công minh, theo quy tắc. Đừng để việc nhỏ thành lớn.
+Bí|Trang sức, vẻ ngoài|3|Lửa dưới chân núi, sáng đẹp. Vẻ đẹp hình thức giúp được việc nhỏ.|Coi trọng thực chất hơn bề ngoài. Việc lớn đừng chỉ dựa vào hình thức.
+Bác|Bóc mòn, suy sụp|1|Núi lở xuống đất. Điều xấu lấn dần, nền móng lung lay.|Chưa nên hành động. Củng cố nền tảng, giữ những gì đang có, đợi qua thời suy.
+Phục|Trở lại|4|Sấm trong lòng đất, dương khí bắt đầu quay về. Sau thời suy là hồi phục.|Bắt đầu lại từ từ, quay về con đường đúng. Nghỉ ngơi, nuôi sức.
+Vô Vọng|Chân thật, không vọng động|3|Sấm dưới trời, mọi việc theo lẽ tự nhiên. Thành thật thì tốt, mưu tính bất chính thì gặp tai.|Làm đúng bổn phận, không mong cầu ngoài phận. Tránh hành động liều.
+Đại Súc|Tích lớn|4|Trời ở trong núi: chứa được sức mạnh lớn. Thời tích lũy tài và đức.|Học hỏi, bồi dưỡng thực lực. Đủ sức đảm đương việc lớn ngoài xã hội.
+Di|Nuôi dưỡng|3|Hình như cái miệng: điều đưa vào và lời nói ra.|Thận trọng lời nói, điều độ ăn uống. Nuôi dưỡng thân và tâm đúng cách.
+Đại Quá|Quá tải|2|Cây ngập trong nước, xà nhà cong võng. Gánh nặng vượt sức chịu.|Hành động khẩn trương mà khéo léo để chuyển nguy. Đứng vững dù phải một mình.
+Khảm|Hiểm trở chồng chất|1|Nước chảy qua vực nối vực. Gian nguy liên tiếp.|Giữ lòng thành như nước cứ chảy mà không mất bản tính. Rút kinh nghiệm để vượt hiểm.
+Ly|Sáng, nương tựa|4|Lửa nối lửa, sáng rực. Sự sáng suốt cần bám vào chỗ đúng.|Nương vào điều chính đáng, giữ sự mềm mỏng. Tỏa sáng mà không thiêu đốt.
+Hàm|Cảm ứng|4|Đầm trên núi, hai bên cảm nhau. Thuận cho tình cảm, giao tiếp.|Cởi mở để đón nhận, chân thành, không vụ lợi.
+Hằng|Bền lâu|4|Sấm gió đi cùng nhau. Đạo lâu dài của sự kiên định.|Giữ vững hướng đi, kiên trì việc đúng. Không thay đổi thất thường.
+Độn|Lui ẩn|2|Núi dưới trời, người hiền lánh xa. Thế lực xấu đang lên.|Biết lui đúng lúc là khôn. Giữ khoảng cách với kẻ xấu nhưng không gây thù.
+Đại Tráng|Sức mạnh lớn|4|Sấm vang trên trời. Năng lượng mạnh mẽ, đang thịnh.|Mạnh nhưng phải chính. Không làm điều trái lẽ, tránh hung hăng.
+Tấn|Tiến lên|4|Mặt trời lên khỏi mặt đất. Thăng tiến, được trọng dụng.|Tự làm sáng phẩm chất của mình. Tiến lên vẫn giữ chính đạo.
+Minh Di|Ánh sáng bị che|2|Mặt trời lặn vào lòng đất. Người sáng suốt gặp thời u tối.|Giấu bớt tài, giữ ngay thẳng trong lòng. Nhẫn nại, kín đáo mà vượt khó.
+Gia Nhân|Gia đình|4|Gió từ lửa mà ra. Nhà có nề nếp thì mọi việc ổn.|Lời nói có thực chất, việc làm có trước sau. Mỗi người làm đúng vai của mình.
+Khuê|Trái ngược|2|Lửa bốc lên, nước đầm chảy xuống. Ý kiến bất đồng.|Việc nhỏ vẫn được. Tìm điểm chung trong khác biệt, đừng cố ép nhau.
+Kiển|Trở ngại|2|Nước trên núi, đường đi gian nan.|Quay lại xét mình. Tìm người giúp, chọn đường dễ đi hơn.
+Giải|Giải tỏa|4|Sấm mưa nổi lên, khó khăn tan đi.|Giải quyết nhanh việc còn tồn đọng. Bỏ qua lỗi nhỏ, trở về ổn định.
+Tổn|Giảm bớt|3|Đầm dưới chân núi: bớt dưới thêm trên. Lúc cần cắt giảm, hy sinh.|Bớt giận, bớt ham muốn. Giản dị mà chân thành vẫn được việc.
+Ích|Tăng thêm|5|Gió và sấm trợ nhau. Lợi ích tăng, thuận làm việc lớn.|Thấy điều tốt thì theo, có lỗi thì sửa. Giúp người cũng là giúp mình.
+Quải|Quyết đoán|3|Nước đầm dâng lên trời, sắp vỡ bờ. Đến lúc phải dứt khoát loại bỏ điều xấu.|Quyết nhưng không bạo lực. Làm công khai, chính đáng, rộng lượng với người dưới.
+Cấu|Gặp gỡ bất ngờ|2|Gió dưới trời, gặp gỡ khắp nơi. Một yếu tố nhỏ len vào, dễ cuốn hút.|Cẩn trọng với mối quan hệ hay cám dỗ mới. Đừng để mầm xấu lớn lên.
+Tụy|Tụ hội|4|Nước đầm tụ trên đất. Người và của quy tụ về.|Đề phòng việc bất ngờ. Đoàn kết quanh người có đức.
+Thăng|Đi lên|5|Cây mọc lên từ lòng đất. Thăng tiến đều đặn.|Thuận theo lẽ, tích nhỏ thành lớn. Gặp người có địa vị thì tốt.
+Khốn|Khốn cùng|1|Đầm cạn nước. Bị bó buộc, nói không ai tin.|Giữ vững chí, ít nói làm nhiều. Khốn mà không đánh mất mình.
+Tỉnh|Giếng nước|3|Giếng làng ai cũng dùng, không cạn không tràn. Nguồn lực chung cần giữ gìn.|Chăm lo nền tảng, giúp đỡ lẫn nhau. Đừng bỏ dở giữa chừng.
+Cách|Thay đổi|4|Lửa trong đầm, hai bên khắc nhau nên phải đổi. Thời cải cách.|Đổi đúng thời điểm, có lý do chính đáng thì người khác tin theo.
+Đỉnh|Cái vạc, trật tự mới|5|Lửa trên gỗ nấu chín thức ăn. Xây dựng nền nếp mới, nuôi người tài.|Giữ vị trí ngay ngắn, làm tròn trách nhiệm. Trọng dụng người giỏi.
+Chấn|Chấn động|3|Sấm nối sấm. Biến cố gây sợ hãi nhưng rồi qua, nói cười trở lại.|Giữ bình tĩnh, nhân lúc biến mà tự xét và sửa mình.
+Cấn|Dừng lại|3|Núi chồng núi, đứng yên. Thời của tĩnh lặng.|Biết dừng đúng lúc, nghĩ trong phạm vi của mình. Tĩnh tâm.
+Tiệm|Tiến dần|4|Cây trên núi lớn từ từ. Việc tiến triển theo trình tự.|Đi từng bước, không đốt cháy giai đoạn. Chậm mà chắc.
+Quy Muội|Vội vàng, lép vế|1|Sấm trên đầm, động theo cảm xúc. Quan hệ không ở thế chính.|Đừng vội tiến. Nhìn xa đến hậu quả, nhận ra điều gì không bền.
+Phong|Thịnh lớn|4|Sấm chớp cùng đến. Đỉnh cao của sự sung mãn.|Tỏa sáng như mặt trời giữa trưa, đồng thời chuẩn bị cho lúc ngả chiều.
+Lữ|Lữ khách|2|Lửa trên núi, cháy rồi đi. Ở nơi xa lạ, thế chưa vững.|Khiêm nhường, cẩn thận, giữ mình. Việc nhỏ thì được.
+Tốn|Thuận, thấm sâu|3|Gió nối gió, len vào mọi nơi. Ảnh hưởng từ từ mà bền.|Mềm mỏng nhưng có mục đích rõ. Tìm người tài đức mà theo.
+Đoài|Vui vẻ|4|Hai đầm nối nhau, tưới tắm lẫn nhau. Niềm vui, giao lưu.|Vui cùng bạn bè, cùng học hỏi. Vui mà chính đáng, không xu nịnh.
+Hoán|Tan rã, khai thông|3|Gió thổi trên nước, băng tan. Ngăn cách được phá bỏ, nhưng cũng dễ phân tán.|Gom lòng người về một mối. Có thể vượt qua việc lớn.
+Tiết|Tiết chế|3|Đầm chứa nước có giới hạn. Mọi việc cần chừng mực.|Đặt quy tắc hợp lý, tiết kiệm nhưng không khắt khe quá.
+Trung Phu|Lòng thành|4|Gió trên đầm, cảm động được cả muôn loài. Chân thành tạo niềm tin.|Lấy thành tín đối đãi. Suy xét kỹ, rộng lượng.
+Tiểu Quá|Hơi quá một chút|3|Chim bay qua núi, nên xuống thấp chứ đừng lên cao. Việc nhỏ được, việc lớn không.|Khiêm tốn, tiết kiệm hơi quá cũng được. Chưa phải lúc tham vọng lớn.
+Ký Tế|Đã xong|3|Nước trên lửa, mọi thứ vào vị trí. Việc đã thành.|Đang yên phải lo trước điều họa. Đầu tốt, cuối dễ rối.
+Vị Tế|Chưa xong|3|Lửa trên nước, chưa giao nhau. Sắp thành mà chưa thành.|Thận trọng, phân biệt rõ sự việc. Như cáo nhỏ qua sông, đừng để ướt đuôi vào phút chót.`.split('\n').map(l=>l.split('|'));
+/* lời 6 hào mỗi quẻ, từ dưới lên: Sơ|Nhị|Tam|Tứ|Ngũ|Thượng */
+const H=`Rồng còn ẩn dưới nước, chưa phải lúc ra tay. Nuôi chí, tích lực, đừng vội hành động.|Rồng hiện trên đồng, tài năng bắt đầu lộ ra. Gặp người có vị thế nâng đỡ thì tốt.|Ngày siêng năng, tối vẫn tự xét mình. Ở chỗ nguy nhưng thận trọng thì không lỗi.|Rồng chập chờn bên vực, có thể vọt lên hoặc lui về. Cân nhắc thời thế thì không lỗi.|Rồng bay trên trời: đúng thời, đúng vị. Gặp người tài đức, việc lớn thành.|Rồng lên quá cao ắt có hối. Đầy rồi sẽ vơi, nên biết lui một bước.
+Giẫm lên sương là biết băng giá sắp tới. Thấy dấu hiệu nhỏ phải phòng từ sớm.|Thẳng thắn, ngay ngắn, rộng lượng. Không cần gắng gượng mà việc gì cũng thuận.|Giữ kín tài năng, bền lòng. Theo giúp việc lớn, không nhận công về mình mà vẫn có kết quả.|Như thắt chặt miệng túi: kín đáo, giữ mình. Không được khen nhưng cũng không bị trách.|Mặc xiêm màu vàng: ở chỗ cao mà vẫn khiêm nhu. Rất tốt.|Rồng đánh nhau ngoài đồng, máu chảy. Lấn lướt quá mức sinh xung đột; tránh cực đoan.
+Chần chừ, khó tiến. Giữ ngay thẳng, đặt nền móng và tìm người giúp là tốt.|Xe ngựa quay vòng, chưa đi được. Người đến không phải để hại; chờ lâu việc mới thành.|Đuổi hươu mà không có người dẫn đường thì lạc vào rừng. Nên dừng, cố theo sẽ hối.|Đang lưỡng lự; chủ động tìm người hợp tác thì tốt, không gì bất lợi.|Ơn huệ khó lan tỏa. Việc nhỏ kiên trì thì tốt, việc lớn cưỡng ép thì xấu.|Xe ngựa quay vòng, khóc ra máu. Bế tắc kéo dài; phải đổi cách làm.
+Dạy người non nớt cần có kỷ luật, nhưng gò bó quá thì hối.|Bao dung người còn non thì tốt. Đủ sức gánh vác việc nhà.|Đừng gắn với người chỉ thấy lợi mà quên mình. Không có lợi.|Bị kẹt trong sự mê muội, xa người hiểu biết. Đáng tiếc.|Như đứa trẻ hồn nhiên chịu học. Tốt.|Trị sự mê muội: để phòng cái xấu chứ đừng thành kẻ gây hại. Nghiêm mà không quá tay.
+Chờ ở nơi xa ngoài đồng. Giữ nếp thường, kiên nhẫn thì không lỗi.|Chờ trên bãi cát, có chút lời ra tiếng vào. Cuối cùng tốt.|Chờ trong bùn, tự kéo nguy hiểm đến gần. Cẩn thận thì tránh được hại.|Chờ giữa chỗ máu chảy, đã ở nơi nguy. Bình tĩnh lắng nghe để tìm lối ra.|Chờ trong bữa tiệc: an nhàn mà giữ ngay thẳng. Tốt.|Rơi vào hang, có ba người khách không mời mà đến. Kính trọng họ thì cuối cùng tốt.
+Không kéo dài tranh chấp. Có chút lời qua lại nhưng cuối cùng tốt.|Không thắng được, rút về giữ mình nơi nhỏ thì tránh được tai họa.|Sống bằng phúc đức cũ, giữ ngay thẳng dù nguy, cuối cùng tốt. Đừng tranh công.|Không thắng, quay về theo lẽ phải, đổi ý thì yên ổn. Tốt.|Tranh chấp gặp người phân xử công minh. Rất tốt.|Dù được ban thưởng, một ngày bị tước ba lần. Cái thắng nhờ tranh giành không bền.
+Ra quân phải có kỷ luật. Thiếu kỷ luật thì xấu.|Ở giữa quân, được tin dùng. Tốt, không lỗi, được thưởng nhiều lần.|Quân có khi chở xác về. Giao quyền sai người thì xấu.|Quân lui về đóng giữ. Biết lui đúng lúc, không lỗi.|Có thú ngoài đồng, bắt được là lợi. Giao người từng trải chỉ huy; để người non dẫn thì hỏng.|Việc thành, luận công ban thưởng. Đừng trao việc cho kẻ tiểu nhân.
+Thành thật mà gần gũi thì không lỗi. Lòng thành đầy như vò nước, sẽ có phúc bất ngờ.|Gắn bó từ trong lòng, giữ ngay thẳng. Tốt.|Gần gũi với người không xứng đáng. Đáng buồn.|Gắn bó với người tài ở bên ngoài, giữ ngay thẳng thì tốt.|Gắn bó rộng rãi, như săn chỉ vây ba mặt để thú tự chọn. Không ép buộc ai, tốt.|Muốn gắn bó mà không có đầu mối, lại đến muộn. Xấu.
+Quay về con đường của mình, có gì lỗi đâu. Tốt.|Cùng người khác dắt nhau trở lại. Tốt.|Xe tuột trục, vợ chồng trái mắt. Cố tiến thì sinh bất hòa.|Có lòng thành thì nguy hiểm qua, lo sợ tan. Không lỗi.|Giữ chữ tín gắn kết, cùng giàu với người bên cạnh.|Mưa đã xuống, đã dừng; sự tích lũy đã đầy. Đừng tiến thêm, cố giữ thì nguy.
+Đi con đường giản dị như vốn có. Tiến thì không lỗi.|Đi trên đường bằng phẳng; người điềm đạm giữ ngay thẳng thì tốt.|Chột mà tưởng mình thấy rõ, què mà tưởng đi xa được: giẫm đuôi hổ bị cắn. Không lượng sức thì xấu.|Giẫm lên đuôi hổ nhưng biết sợ, thận trọng, cuối cùng tốt.|Bước đi quyết đoán. Ngay thẳng nhưng phải ý thức được nguy hiểm.|Nhìn lại những bước đã đi để xét lành dữ. Trọn vẹn thì rất tốt.
+Nhổ cỏ tranh, rễ kéo theo cả bụi. Cùng người đồng chí tiến lên thì tốt.|Bao dung người kém, dám vượt sông, không bỏ người xa, không kéo bè. Đi theo lẽ trung dung.|Không có đường bằng nào mà không có dốc. Giữ ngay thẳng trong gian khó thì không lỗi.|Nhẹ nhàng hạ mình, không giàu mà người bên cạnh vẫn tin, không cần dặn dò.|Như vua gả em gái cho người dưới: hạ mình kết thân, có phúc, rất tốt.|Thành đổ xuống hào. Thịnh cực chuyển suy; đừng dùng sức mạnh, hãy tự giữ mình.
+Nhổ cỏ tranh kéo cả bụi. Cùng người tốt giữ ngay thẳng thì tốt.|Kẻ tiểu nhân chiều theo mà được; người quân tử chịu bế tắc nhưng lòng vẫn thông.|Ôm nỗi hổ thẹn vì ở sai chỗ, làm sai việc.|Có vận trời giúp, không lỗi. Cùng người đồng chí hưởng phúc.|Bế tắc sắp dừng. Luôn nhắc mình có thể mất mà buộc chắc vào gốc rễ vững.|Bế tắc bị lật đổ. Trước khó sau vui.
+Hòa hợp với mọi người ngay từ ngoài cửa. Không lỗi.|Chỉ hòa với người trong họ. Hẹp hòi, đáng tiếc.|Giấu quân trong bụi, lên gò cao rình, ba năm không dám dấy. Nghi kỵ thì chẳng làm được gì.|Trèo lên tường mà không đánh. Biết dừng thì tốt.|Hòa với người, trước khóc sau cười. Vượt được trở ngại thì gặp được nhau.|Hòa với người ở đồng xa. Không hối, nhưng chưa thỏa chí.
+Chưa dính đến điều hại thì không lỗi. Nhớ lúc khó khăn thì không lỗi.|Xe lớn chở nặng, có chỗ để đi. Không lỗi.|Bậc trên dâng của lên cho việc chung; kẻ tiểu nhân không làm nổi.|Không phô trương sự giàu có. Không lỗi.|Lấy lòng thành mà giao tiếp, lại có uy nghiêm. Tốt.|Được trời giúp. Tốt, không gì không lợi.
+Khiêm rồi lại khiêm, có thể vượt việc lớn. Tốt.|Khiêm tốn mà được người biết tiếng. Giữ ngay thẳng thì tốt.|Có công mà vẫn khiêm, cuối cùng tốt.|Không gì không lợi; cứ phát huy sự khiêm tốn.|Không giàu mà được người xung quanh theo. Có thể cứng rắn với kẻ không phục. Không gì không lợi.|Khiêm tốn có tiếng; nên dùng nó để chấn chỉnh việc của chính mình.
+Khoe niềm vui ra ngoài. Xấu.|Vững như đá, chẳng đợi hết ngày đã nhận ra. Giữ ngay thẳng thì tốt.|Ngước nhìn người trên mà vui, chần chừ thì hối.|Là nguồn của niềm vui, được nhiều; bạn bè tụ về. Đừng nghi ngờ.|Bệnh lâu mà không chết. Nguy nhưng còn giữ được.|Vui trong mê muội; nếu kịp thay đổi thì không lỗi.
+Quan điểm thay đổi, giữ ngay thẳng thì tốt. Ra ngoài giao thiệp sẽ có công.|Theo cái nhỏ thì mất cái lớn.|Theo cái lớn, bỏ cái nhỏ. Cầu thì được, nhưng giữ ngay thẳng.|Theo mà được lợi vẫn xấu nếu thiếu ngay thẳng. Giữ lòng thành, sáng suốt thì không lỗi.|Tin vào điều tốt đẹp. Tốt.|Gắn bó chặt đến mức như bị ràng buộc. Lòng thành có thể cảm được cả trời đất.
+Sửa việc hư của cha để lại; có con như thế cha không lỗi. Nguy nhưng cuối cùng tốt.|Sửa việc hư của mẹ, đừng cứng nhắc quá.|Sửa việc cũ có chút hối, nhưng không lỗi lớn.|Dung túng cái hư cũ, để lâu thì đáng tiếc.|Sửa cái hư cũ mà được khen.|Không màng danh vị, giữ chí cao của riêng mình.
+Cảm hóa mà đến gần, giữ ngay thẳng thì tốt.|Cảm hóa mà đến gần. Tốt, không gì không lợi.|Dùng lời ngọt mà đến gần thì không lợi; đã biết lo sửa thì không lỗi.|Đến gần tận nơi. Không lỗi.|Lấy sự sáng suốt mà đến gần, như bậc lãnh đạo hiền. Tốt.|Lấy sự đôn hậu mà đến gần. Tốt, không lỗi.
+Nhìn như trẻ con: người thường không sao, người có trách nhiệm thì hẹp.|Nhìn trộm qua khe cửa: tầm nhìn hẹp, chỉ hợp việc nhỏ trong nhà.|Xem lại cuộc đời mình để quyết tiến hay lui.|Thấy được vẻ vang của đất nước; nên ra giúp việc cho người tài.|Xem xét đời mình; người tử tế thì không lỗi.|Xem xét đời người khác để tự soi; không lỗi.
+Chân bị cùm che mất ngón: phạt nhẹ để răn. Không lỗi.|Cắn vào thịt mềm, ngập cả mũi. Hơi quá tay nhưng không lỗi.|Cắn thịt khô gặp chất độc. Hơi tiếc nhưng không lỗi.|Cắn thịt có xương, được mũi tên đồng. Giữ ngay thẳng trong gian khó thì tốt.|Cắn thịt khô, được vàng. Ngay thẳng, cẩn trọng, không lỗi.|Đeo gông che mất tai: không nghe lời khuyên. Xấu.
+Trang sức ở bàn chân, bỏ xe mà đi bộ. Giản dị thì tốt.|Chăm chuốt chòm râu: đi theo người trên.|Trang sức óng ả, thấm đẫm. Bền giữ ngay thẳng thì tốt.|Trang sức trắng tinh, ngựa trắng như bay. Không phải giặc mà là người đến cầu thân.|Trang trí vườn đồi, lễ vật đơn sơ. Có chút ngượng nhưng cuối cùng tốt.|Trang sức bằng màu trắng, trở về giản dị. Không lỗi.
+Chân giường bị gãy. Bỏ lẽ phải thì xấu.|Thân giường bị gãy, mất chỗ dựa. Xấu.|Bị bóc mòn mà không lỗi: tách khỏi phe xấu.|Bị bóc đến tận da thịt. Xấu.|Như đàn cá xâu thành chuỗi, được quý như người thân cận. Không gì không lợi.|Quả lớn còn trên cây không ai hái. Người tốt được xe, kẻ xấu mất nhà.
+Đi chưa xa đã quay lại, không đến nỗi hối. Rất tốt.|Quay lại một cách tốt đẹp. Tốt.|Quay lại nhiều lần. Nguy nhưng không lỗi.|Đi giữa đám đông, một mình trở về đường đúng.|Đôn hậu mà quay về. Không hối.|Lạc đường không quay lại. Xấu, có tai họa.
+Không vọng động mà đi. Tốt.|Không cày mà gặt, không vỡ đất mà có ruộng. Không mong cầu thì lại được lợi.|Tai họa không do mình: trâu buộc bị người qua đường dắt mất.|Có thể giữ ngay thẳng. Không lỗi.|Bệnh không do mình gây ra, đừng uống thuốc, sẽ tự khỏi.|Không vọng động mà đi vẫn gặp tai. Lúc này nên đứng yên.
+Có nguy, dừng lại thì lợi.|Xe tuột trục, tự dừng lại. Không oán trách.|Ngựa tốt đua nhau. Biết khó, giữ ngay thẳng, ngày ngày luyện tập và phòng bị thì lợi.|Bịt sừng bê con từ sớm. Phòng từ đầu, rất tốt.|Kiềm chế khéo như bẻ nanh lợn rừng. Tốt.|Đường trời rộng mở. Hanh thông.
+Bỏ của quý của mình để nhìn người ta ăn. Xấu.|Lộn ngược đi xin người dưới, trái lẽ; tìm người trên cầu xin thì xấu.|Trái với đạo nuôi dưỡng, giữ thì xấu, mười năm đừng dùng.|Lộn ngược đi cầu nuôi mà tốt; ham muốn liên tục như hổ rình mồi vẫn không lỗi.|Trái thường; giữ ngay thẳng thì tốt. Chưa thể vượt việc lớn.|Là nguồn nuôi dưỡng người khác: nguy nhưng tốt. Lợi vượt việc lớn.
+Lót cỏ tranh trắng: cẩn trọng quá mức. Không lỗi.|Cây dương khô nảy chồi, ông già lấy vợ trẻ. Không gì không lợi.|Xà nhà cong võng. Xấu.|Xà nhà vững cao. Tốt; có ý khác thì đáng tiếc.|Cây dương khô nở hoa, bà già lấy chồng trẻ. Không lỗi mà cũng chẳng đáng khen.|Lội qua sông ngập đầu. Xấu nhưng không đáng trách.
+Sa sâu vào hố hiểm. Xấu.|Vực có hiểm; cầu việc nhỏ thì được.|Đến cũng hiểm, đi cũng hiểm. Đừng làm gì.|Một chén rượu, bát cơm, đồ gốm đơn sơ, đưa qua cửa sổ. Thật thà giản dị, cuối cùng không lỗi.|Nước vực chưa đầy nhưng đã ngang bằng. Không lỗi.|Bị trói bằng dây, nhốt trong bụi gai, ba năm không thoát. Xấu.
+Bước đi lộn xộn; giữ kính cẩn thì không lỗi.|Ánh sáng vàng rực rỡ. Rất tốt.|Mặt trời xế chiều; không vui sống thì lại than tuổi già. Xấu.|Đến đột ngột, cháy rực rồi tắt. Nóng vội thì tự hủy.|Nước mắt tuôn, than thở. Biết lo thì tốt.|Ra quân có công: trừ kẻ cầm đầu, tha người bị lôi kéo. Không lỗi.
+Cảm ở ngón chân cái: mới nhen nhóm, chưa có gì.|Cảm ở bắp chân. Vội động thì xấu, ở yên thì tốt.|Cảm ở đùi, cứ chạy theo người. Đi thì hẹp.|Giữ ngay thẳng thì tốt, hết hối. Lòng dạ chập chờn, chỉ người cùng ý mới theo.|Cảm ở lưng. Không hối.|Cảm ở má, mép, lưỡi: chỉ là lời nói suông.
+Đòi bền chặt quá sớm. Xấu.|Hối tiếc tiêu tan.|Không giữ được sự bền lòng, có lúc chịu nhục. Đáng tiếc.|Ra đồng không có thú: tìm sai chỗ.|Bền giữ một nếp: hợp với người theo, chưa hợp với người phải quyết đoán.|Chao đảo mà cứ cố bền. Xấu.
+Lui sau cùng nên nguy. Đừng làm gì.|Buộc bằng da bò vàng, không gỡ được: ý chí vững.|Lui mà còn vướng bận, có bệnh nguy. Lo cho người giúp việc thì tốt.|Lui một cách tốt đẹp: người tử tế được lợi, kẻ tiểu nhân thì không.|Lui khéo léo, giữ ngay thẳng. Tốt.|Lui ung dung. Không gì không lợi.
+Mạnh ở ngón chân, cố tiến thì xấu.|Giữ ngay thẳng thì tốt.|Kẻ tiểu nhân dùng sức, người tử tế không dùng. Dê húc rào vướng sừng.|Giữ ngay thẳng tốt, hết hối. Rào mở, không vướng; vững như trục xe lớn.|Mất dê dễ dàng. Không hối.|Dê húc rào, tiến lui không được. Biết khó thì tốt.
+Tiến mà bị cản; giữ ngay thẳng thì tốt. Chưa được tin cứ rộng lượng, không lỗi.|Tiến mà lo buồn; giữ ngay thẳng thì tốt, được người trên hiền đức ban phúc lớn.|Mọi người tin theo, hết hối.|Tiến như chuột đồng: tham mà nhút. Cố giữ thì nguy.|Hối tan, được mất đừng lo. Tiến thì tốt.|Tiến đến tận sừng, chỉ nên dùng để sửa việc nhà mình. Nguy nhưng tốt.
+Chim bay rủ cánh; người hiền đi ba ngày không ăn. Có lời đàm tiếu.|Bị thương ở đùi trái, có ngựa khỏe cứu. Tốt.|Đi săn phương nam, bắt được kẻ cầm đầu. Đừng nóng vội.|Vào tận trong, hiểu rõ gốc của sự u tối rồi rời đi.|Giấu sự sáng suốt như bậc hiền ngày xưa. Giữ ngay thẳng thì lợi.|Không sáng mà tối; trước lên trời, sau rơi xuống đất.
+Đặt nề nếp ngay từ đầu trong nhà, hết hối.|Không theo ý riêng, lo tròn việc nhà. Giữ ngay thẳng, tốt.|Nhà nghiêm quá thì có hối nhưng tốt; buông lỏng cười cợt thì cuối cùng đáng tiếc.|Làm giàu cho nhà. Rất tốt.|Người đứng đầu đến với gia đình, không cần lo. Tốt.|Có lòng thành và uy nghiêm, cuối cùng tốt.
+Hối tan. Mất ngựa đừng đuổi, tự nó về. Gặp người xấu cũng không lỗi.|Gặp người chủ nơi ngõ hẹp. Không lỗi.|Xe bị kéo lùi, trâu bị giữ lại, người bị tổn thương. Khởi đầu không tốt nhưng có kết thúc.|Chia lìa cô độc, gặp người tốt, tin nhau. Nguy nhưng không lỗi.|Hối tan. Người thân gắn bó dễ dàng; đi thì có gì lỗi.|Cô độc, nghi ngờ tưởng thấy ma quỷ, giương cung rồi buông. Không phải giặc mà là người đến cầu thân. Mưa xuống thì tốt.
+Đi thì gặp khó, quay về thì được khen.|Gặp khó chồng chất, không phải lỗi của mình.|Đi thì gặp khó, nên quay về.|Đi thì gặp khó, quay về liên kết với người.|Gặp khó lớn, bạn bè đến giúp.|Đi thì khó, về thì nên việc lớn. Gặp người có tầm thì lợi.
+Khó khăn vừa qua, nên nghỉ ngơi lấy lại sức. Không lỗi.|Đi săn bắt được ba con cáo, được mũi tên vàng. Giữ ngay thẳng thì tốt.|Vừa gánh hàng vừa ngồi xe: phô ra dụ kẻ xấu đến. Cố giữ thì đáng tiếc.|Gỡ bỏ thứ ràng buộc nhỏ, bạn thật lòng sẽ đến.|Người tử tế biết cởi bỏ, tốt; kẻ tiểu nhân cũng phải phục.|Bắn trúng chim cắt trên tường cao. Không gì không lợi.
+Xong việc thì đi nhanh, không lỗi. Cân nhắc mức bớt.|Giữ ngay thẳng thì lợi, cố tiến thì xấu. Không bớt mình mà vẫn giúp được người.|Ba người đi thì bớt một người; một người đi thì được bạn.|Bớt cái tật của mình, sửa nhanh thì có vui. Không lỗi.|Có người tặng mười đôi rùa quý, không từ được. Rất tốt.|Không bớt mà thêm, không lỗi; giữ ngay thẳng thì tốt, được nhiều người theo.
+Lợi để làm việc lớn. Rất tốt, không lỗi.|Có người tặng mười đôi rùa quý, không từ được. Bền giữ ngay thẳng thì tốt.|Được thêm lợi nhờ gặp chuyện khó; giữ lòng thành, đi đường giữa và báo người trên.|Đi đường giữa, báo người trên thì được nghe theo. Lợi cho việc dời đổi lớn.|Có lòng thành giúp người, không cần hỏi cũng biết rất tốt.|Không ai giúp mà còn bị đánh. Lòng dạ không bền, xấu.
+Mạnh ở ngón chân, đi mà không thắng thì có lỗi.|Cảnh giác, hô hoán; đêm có giặc cũng không lo.|Nóng giận lộ ra mặt thì xấu. Người tử tế quyết một mình, bị ướt mưa, bị trách nhưng không lỗi.|Đứng ngồi không yên, đi chập chững. Biết theo người dẫn thì hết hối, nhưng nghe mà không tin.|Dứt khoát nhổ bỏ cỏ dại; đi đường giữa thì không lỗi.|Không còn ai lên tiếng kêu gọi. Cuối cùng xấu.
+Hãm phanh chắc chắn thì tốt; buông ra thì xấu, như lợn gầy chực nhảy.|Trong bao có cá, không lỗi; đừng đưa cho khách.|Đứng ngồi không yên, đi chập chững. Nguy nhưng không lỗi lớn.|Trong bao không có cá: mất người theo. Gây chuyện thì xấu.|Lấy lá bọc trái dưa: ẩn cái đẹp bên trong; điều tốt sẽ tự đến.|Gặp nhau bằng sừng: cứng nhắc. Đáng tiếc nhưng không lỗi.
+Có lòng thành mà không trọn, lúc tụ lúc rối. Lên tiếng thì được cười đáp; đừng lo, đi thì không lỗi.|Được dẫn dắt, tốt, không lỗi. Có lòng thành thì lễ mọn cũng được.|Muốn tụ mà than thở, không lợi gì. Đi thì không lỗi, chỉ hơi tiếc.|Rất tốt, không lỗi.|Tụ họp có vị trí, không lỗi. Chưa được tin thì bền giữ ngay thẳng, hối sẽ tan.|Than thở, khóc lóc, nhưng không lỗi.
+Được tin cậy mà đi lên. Rất tốt.|Có lòng thành thì lễ mọn cũng được. Không lỗi.|Lên như vào một thành bỏ trống: dễ dàng.|Được dâng lễ nơi núi thiêng: được tin trọng. Tốt, không lỗi.|Giữ ngay thẳng thì tốt, từng bước lên bậc thang.|Lên trong mê muội; chỉ lợi nếu bền chí không ngơi.
+Ngồi khốn ở gốc cây, vào hang tối, ba năm không gặp ai.|Khốn vì rượu thịt (đủ đầy mà vẫn bế tắc), người giúp sắp tới. Nên cầu nguyện; cố đi thì xấu.|Khốn vì đá, dựa vào gai, về nhà không thấy vợ. Xấu.|Đến chậm rãi, kẹt trong xe sang. Đáng tiếc nhưng có kết quả.|Bị tổn thương, khốn vì người có quyền; từ từ sẽ vui. Nên thành tâm.|Khốn vì dây leo, chênh vênh. Động thì hối; biết hối mà đi thì tốt.
+Giếng đầy bùn không ai uống, giếng cũ chim cũng không đến.|Giếng chỉ đủ nước cho cá nhỏ, vò vỡ rò.|Giếng sạch mà không ai uống, lòng thấy xót. Có thể múc dùng; người trên sáng suốt thì mọi người cùng hưởng.|Giếng đang được xây lại. Không lỗi.|Giếng trong, nước mát, uống được.|Giếng mở cho mọi người dùng, có lòng thành. Rất tốt.
+Buộc bằng da bò vàng: chưa phải lúc đổi.|Đến đúng ngày mới đổi. Đi thì tốt, không lỗi.|Cố tiến thì xấu, cứ giữ thì nguy. Bàn việc đổi mới ba lần mới được tin.|Hối tan, có lòng thành, đổi vận. Tốt.|Người lớn đổi mới như vằn hổ, chưa cần bói đã được tin.|Người tử tế đổi như vằn báo, kẻ tiểu nhân chỉ đổi bề mặt. Tiến thì xấu, ở yên giữ ngay thẳng thì tốt.
+Vạc lật chân: dịp đổ bỏ cái cũ hỏng. Không lỗi.|Vạc có đồ ăn; kẻ đố kỵ không đụng được tới ta. Tốt.|Tai vạc bị hỏng, đường bị cản, món ngon không ai ăn. Mưa xuống thì hối tan, cuối cùng tốt.|Vạc gãy chân, đổ cả thức ăn: nhận việc quá sức. Xấu.|Vạc có tai vàng, quai vàng. Giữ ngay thẳng thì lợi.|Vạc có quai ngọc. Rất tốt, không gì không lợi.
+Sấm đến khiến run sợ, rồi lại cười nói. Tốt.|Sấm đến nguy, mất của; lên chỗ cao, đừng đuổi theo, bảy ngày sẽ lấy lại.|Sấm làm bàng hoàng; nhân đó mà sửa mình hành động thì không tai họa.|Sấm động mà sa vào bùn: bị sa lầy.|Sấm qua lại nguy; giữ được việc, không mất gì.|Sấm làm hoảng loạn, nhìn ngơ ngác; đi thì xấu. Biết phòng trước khi nó tới mình thì không lỗi, dù có lời bàn tán.
+Dừng ở ngón chân. Không lỗi, bền giữ ngay thẳng thì lợi.|Dừng ở bắp chân, không cứu được người mình theo. Lòng không vui.|Dừng ở ngang lưng, như bị xé. Nguy, lòng nóng như đốt.|Dừng ở thân. Không lỗi.|Dừng ở má: lời nói có trật tự. Hối tan.|Dừng một cách đôn hậu. Tốt.
+Chim nhạn dần tới bờ nước. Người trẻ gặp nguy, có lời ra vào, nhưng không lỗi.|Chim nhạn dần tới tảng đá, ăn uống vui vẻ. Tốt.|Chim nhạn dần tới đất bằng; chồng đi không về, vợ mang thai mà không nuôi. Xấu; lợi cho việc phòng bị.|Chim nhạn dần tới cây, tìm được cành bằng. Không lỗi.|Chim nhạn dần tới gò cao; ba năm chờ đợi, cuối cùng không gì cản được. Tốt.|Chim nhạn dần tới trời xa, lông dùng làm vật trang nghiêm. Tốt.
+Theo làm thiếp, như người què vẫn đi được. Đi thì tốt.|Người chột vẫn nhìn được. Lợi cho người điềm tĩnh giữ ngay thẳng.|Mong làm vợ chính mà phải chịu làm thiếp.|Lỡ thì, chậm lấy chồng vì còn chờ đúng thời.|Áo người chủ không đẹp bằng áo người theo hầu: khiêm nhường. Trăng gần rằm, tốt.|Dâng giỏ không có quả, giết dê không có máu: chỉ có hình thức. Không lợi gì.
+Gặp người chủ tương xứng, cùng nhau một thời gian không lỗi; đi thì được khen.|Màn che dày, giữa trưa thấy sao Bắc Đẩu. Đi thì bị nghi; lấy lòng thành mà mở ra thì tốt.|Che kín hơn nữa, giữa trưa thấy sao nhỏ, gãy tay phải. Không lỗi.|Màn che dày, giữa trưa thấy sao Đẩu; gặp người cùng chí. Tốt.|Ánh sáng đến, có mừng và tiếng khen. Tốt.|Nhà to che kín, nhìn qua cửa vắng lặng, ba năm không thấy ai. Xấu.
+Người lữ khách lo vụn vặt, tự chuốc tai họa.|Lữ khách tới quán, mang theo của, được người giúp trung thành.|Quán trọ bị cháy, mất người giúp. Cố giữ thì nguy.|Lữ khách ở chỗ tạm, có của và rìu, lòng chưa vui.|Bắn chim trĩ, mất một mũi tên; cuối cùng được khen và có chỗ đứng.|Chim đốt tổ; lữ khách trước cười sau khóc. Mất trâu vì sơ ý. Xấu.
+Tiến lui do dự. Cần ý chí kiên định như người lính.|Khiêm hạ đến mức cúi dưới giường, cầu người giúp. Tốt, không lỗi.|Khiêm thuận nhiều lần quá mức. Đáng tiếc.|Hối tan, đi săn được nhiều.|Giữ ngay thẳng thì tốt, hối tan, không gì không lợi. Đầu không tốt mà cuối tốt; cân nhắc trước và sau.|Khiêm hạ quá mức, mất của và rìu. Cố giữ thì xấu.
+Vui hòa. Tốt.|Vui một cách thành thật. Tốt, hối tan.|Tìm vui bằng mọi cách. Xấu.|Cân nhắc niềm vui chưa yên; tránh xa cái hại thì có mừng.|Tin vào kẻ làm hao mòn mình. Nguy.|Bị niềm vui dẫn dụ đi.
+Có ngựa khỏe đến cứu. Tốt.|Lúc tan rã chạy về chỗ dựa vững. Hối tan.|Buông bỏ cái tôi. Không hối.|Giải tán bè nhóm, rất tốt. Tan rồi tụ lại lớn hơn, người thường khó nghĩ tới.|Lúc tan rã ra lệnh lớn rõ ràng, người đứng đầu ở đúng vị trí. Không lỗi.|Tránh xa chỗ tổn thương, đi ra xa. Không lỗi.
+Không ra khỏi sân trong. Không lỗi.|Không ra khỏi cổng ngoài, lỡ thời. Xấu.|Không tiết chế thì phải than thở; chẳng trách được ai.|Tiết chế một cách yên ổn. Hanh thông.|Tiết chế dễ chịu. Tốt, đi thì được khen.|Tiết chế khắt khe quá; cố giữ thì xấu, biết hối thì qua.
+Yên ổn thì tốt; có ý khác thì không yên.|Hạc kêu trong bóng râm, con hạc họa theo. Ta có chén rượu ngon, cùng nhau chia sẻ.|Gặp đối thủ, lúc đánh trống lúc dừng, lúc khóc lúc hát: lòng không vững.|Trăng gần rằm, ngựa rời bạn đồng hành. Không lỗi.|Có lòng thành gắn kết mọi người. Không lỗi.|Tiếng gà muốn bay lên trời: nói quá sức mình. Cố giữ thì xấu.
+Chim bay lên cao, gặp xấu.|Vượt qua ông mà gặp bà; không tới được người đứng đầu thì gặp người giúp việc. Không lỗi.|Không đề phòng kỹ thì bị hại. Xấu.|Không lỗi; không vượt mà gặp. Đi thì nguy, phải răn mình; cứ bền giữ.|Mây dày không mưa từ phương tây; bắn được thú trong hang.|Không gặp mà vượt quá, chim bay sa lưới. Xấu, có tai họa.
+Kéo bánh xe lại, cáo ướt đuôi. Không lỗi.|Người phụ nữ mất màn xe, đừng tìm, bảy ngày sẽ được lại.|Đánh lâu ba năm mới thắng. Đừng dùng kẻ tiểu nhân.|Thuyền rò đã có giẻ lấp; cả ngày phải đề phòng.|Láng giềng phía đông giết bò cúng, không bằng láng giềng phía tây lễ mọn mà thật lòng được phúc.|Ướt đến đầu. Nguy.
+Ướt đuôi. Đáng tiếc.|Kéo bánh xe lại, giữ ngay thẳng thì tốt.|Chưa xong, cố tiến thì xấu; nhưng có thể vượt việc lớn.|Giữ ngay thẳng thì tốt, hối tan. Dốc sức lâu dài sẽ được thưởng.|Giữ ngay thẳng thì tốt, không hối. Ánh sáng người tử tế, có lòng thành. Tốt.|Có lòng thành mà vui uống thì không lỗi; say đến ướt đầu thì mất chừng mực.`.split('\n').map(l=>l.split('|'));
+const LV=['','Khó khăn','Nên thận trọng','Bình hòa','Tốt','Rất tốt'];
+const LVC=['','#5b4a8a','#a3501c','#6b6f2a','#2f7a4a','#b5341c'];
+const PN=['Sơ','Nhị','Tam','Tứ','Ngũ','Thượng'];
+const PG=['Giai đoạn khởi đầu, việc còn ở dưới. Nên thận trọng, chưa vội phô bày.','Ở giữa quẻ dưới: đúng chỗ, được hỗ trợ. Giữ trung chính thì tốt.','Ranh giới chuyển tiếp, dễ quá đà, nhiều lo âu. Cần cẩn thận từng bước.','Gần người trên, cần khéo léo, giữ lời nói và thái độ.','Vị trí cao quý, thời cơ chín, có thể làm chủ tình thế.','Việc đã đến cực điểm, sắp đổi chiều. Biết dừng thì tránh được hối.'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const glyph=n=>String.fromCodePoint(0x4DC0+n-1);
+function hex(n){const [u,l]=POS[n],d=D[n-1];return{n,name:d[0],kw:d[1],lv:+d[2],y:d[3],k:d[4],u,l,full:u==l?'Thuần '+TRI[u][0]:TRI[u][1]+' '+TRI[l][1]+' '+d[0]}}
+function numOf(b){const lo=b[0]+2*b[1]+4*b[2],up=b[3]+2*b[4]+4*b[5];return KW[ORD.indexOf(up)][ORD.indexOf(lo)]}
+function bitsOf(n){const [u,l]=POS[n];return[l&1,l>>1&1,l>>2&1,u&1,u>>1&1,u>>2&1]}
+function lineName(i,yang){const c=yang?'Cửu':'Lục';return i==0?'Sơ '+c:i==5?'Thượng '+c:c+' '+PN[i]}
+function bars(b,mv=[],labels=false){let h='';for(let i=5;i>=0;i--){const m=mv.includes(i);h+=`<div class="ln ${b[i]?'yang':'yin'}${m?' mv':''}" data-m="${m?(b[i]?'○':'×'):''}">${labels?`<small>${PN[i]}</small>`:''}${b[i]?'<i></i>':'<i></i><i></i>'}</div>`}return`<div class="hx">${h}</div>`}
+function yao(h,mv,open){const b=bitsOf(h.n);return`<details class="yao"${open?' open':''}><summary>Lời 6 hào (từ dưới lên)</summary><ol>${[0,1,2,3,4,5].map(i=>`<li class="${mv.includes(i)?'on':''}"><b>${lineName(i,b[i])}:</b> ${esc(H[h.n-1][i])}</li>`).join('')}</ol></details>`}
+function card(h,label,mv=[],open=false){return`<div class="card"><div class="ch">${bars(bitsOf(h.n),mv)}<div><p class="lab">${label} · quẻ số ${h.n}</p><h3>${esc(h.name)}</h3><p class="full">${esc(h.full)} · trên ${TRI[h.u][0]} (${TRI[h.u][1]}), dưới ${TRI[h.l][0]} (${TRI[h.l][1]})</p><span class="lv" style="--lvb:${LVC[h.lv]}">${LV[h.lv]}</span> <span class="note">${esc(h.kw)}</span></div></div><p>${esc(h.y)}</p><p class="k"><b>Lời khuyên:</b> ${esc(h.k)}</p>${yao(h,mv,open)}</div>`}
+
+let vals=[],busy=false,last=null;
+const coins=[...document.querySelectorAll('.coin')],tags=[...$('ctag').children];
+const rnd=()=>{const a=new Uint8Array(3);crypto.getRandomValues(a);return[...a].map(x=>x&1)};
+function showCoins(f){coins.forEach((c,i)=>{c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');c.classList.toggle('am',!f[i]);c.querySelectorAll('b').forEach(b=>b.textContent=f[i]?'通':'');tags[i].textContent=f[i]?'Ngửa (3)':'Sấp (2)'})}
+function drawBuild(){const b=$('build');let h='';for(let i=5;i>=0;i--){if(i<vals.length){const v=vals[i],y=v%2,m=v==6||v==9;h+=`<div class="ln${m?' mv':''}" data-m="${m?(y?'○':'×'):''}"><small>${PN[i]}</small>${y?'<i></i>':'<i></i><i></i>'}</div>`}else h+=`<div class="ln empty"><small>${PN[i]}</small><i></i></div>`}b.innerHTML=h;
+ const n=vals.length;$('toss').textContent=n>=6?'Gieo quẻ mới':`Gieo lần ${n+1} / 6`;
+ const nm={6:'Lão âm (âm động)',7:'Thiếu dương',8:'Thiếu âm',9:'Lão dương (dương động)'};
+ $('step').textContent=n==0?'Chưa gieo hào nào. Hào đầu tiên là vạch dưới cùng.':n<6?`Đã có ${n} hào. Lần vừa rồi: tổng ${vals[n-1]}, ${nm[vals[n-1]]}.`:'Đã đủ 6 hào. Xem lời giải bên dưới.'}
+function add(heads){if(vals.length>=6)reset();vals.push(6+heads);drawBuild();if(vals.length==6)finish()}
+function reset(){vals=[];$('res').style.display='none';tags.forEach(t=>t.textContent='');drawBuild()}
+function tossOnce(){const f=rnd();showCoins(f);add(f.reduce((a,b)=>a+b,0))}
+$('toss').onclick=()=>{if(!busy)tossOnce()};
+$('reset').onclick=reset;
+$('toss6').onclick=()=>{if(busy)return;if(vals.length>=6)reset();busy=true;$('toss').disabled=$('toss6').disabled=true;const go=()=>{tossOnce();if(vals.length<6)setTimeout(go,650);else{busy=false;$('toss').disabled=$('toss6').disabled=false}};go()};
+document.querySelectorAll('#manual button').forEach(b=>b.onclick=()=>{const h=+b.dataset.h;if(h<0)return reset();const f=[0,1,2].map(i=>i<h?1:0);showCoins(f);add(h)});
+function setMode(hand){$('mAuto').setAttribute('aria-pressed',!hand);$('mHand').setAttribute('aria-pressed',hand);$('manual').style.display=hand?'block':'none';$('autoActs').style.display=hand?'none':'flex'}
+$('mAuto').onclick=()=>setMode(false);$('mHand').onclick=()=>setMode(true);
+
+function rule(mv,p,c,b){const k=mv.length;
+ if(k==0)return['Không có hào động','Tình thế đang ổn định. Đọc lời quẻ chính là đủ.',[]];
+ if(k==1)return['Một hào động',`Lấy hào ${lineName(mv[0],b[mv[0]])} của quẻ ${p.name} làm trọng tâm, quẻ biến ${c.name} cho biết hướng sắp tới.`,[mv[0]]];
+ if(k==2)return['Hai hào động',`Xem cả hai hào động, lấy hào ở trên (${lineName(mv[1],b[mv[1]])}) làm chính.`,[mv[1]]];
+ if(k==3)return['Ba hào động',`Việc đang ở giữa chừng thay đổi: đọc quẻ chính ${p.name} cho hiện tại và quẻ biến ${c.name} cho tương lai, coi trọng như nhau.`,[]];
+ if(k<6)return[`${k} hào động`,`Phần lớn quẻ đã chuyển. Lấy quẻ biến ${c.name} làm chính; quẻ ${p.name} chỉ là điểm xuất phát.`,[]];
+ if(p.n==1)return['Sáu hào đều động','Quẻ Càn động cả sáu hào: một đàn rồng không con nào tranh làm đầu. Mạnh mà biết nhường thì tốt.',[]];
+ if(p.n==2)return['Sáu hào đều động','Quẻ Khôn động cả sáu hào: giữ bền bỉ, ngay thẳng lâu dài thì có lợi.',[]];
+ return['Sáu hào đều động',`Toàn bộ tình thế đảo chiều. Đọc quẻ biến ${c.name} làm chính.`,[]]}
+function render(v,q){const b=v.map(x=>x%2),mv=v.map((x,i)=>x==6||x==9?i:-1).filter(i=>i>=0);
+ const p=hex(numOf(b)),cb=b.map((x,i)=>mv.includes(i)?1-x:x),c=mv.length?hex(numOf(cb)):null;
+ const [rt,rx,focus]=rule(mv,p,c,b);
+ last={v,q,p,c,mv,rt,rx};
+ const mvh=mv.map(i=>`<li class="${focus.includes(i)?'focus':''}"><b>${lineName(i,b[i])}</b> (hào ${i+1}, ${b[i]?'dương biến âm':'âm biến dương'}): ${esc(H[p.n-1][i])}<small class="note">Vị trí: ${PG[i]}</small></li>`).join('');
+ const st=c&&(mv.length==4||mv.length==5)?[0,1,2,3,4,5].filter(i=>!mv.includes(i)):[];
+ const sth=st.map((i,j)=>`<li class="${j==0?'focus':''}"><b>${lineName(i,cb[i])} của quẻ ${esc(c.name)}</b> (hào tĩnh): ${esc(H[c.n-1][i])}</li>`).join('');
+ last.focus=focus.map(i=>lineName(i,b[i])+': '+H[p.n-1][i]).concat(st.slice(0,1).map(i=>lineName(i,cb[i])+' ('+c.name+'): '+H[c.n-1][i]));
+ $('resBody').innerHTML=`<div class="rhead"><div><h2>Quẻ ${esc(p.name)}${c?' biến '+esc(c.name):''}</h2>${q?`<p class="qline">Câu hỏi: ${esc(q)}</p>`:''}</div></div>
+ <div class="pair">${card(p,'Quẻ chính – hiện tại',mv)}${c?card(c,'Quẻ biến – xu hướng sắp tới'):''}</div>
+ <div class="rule"><h3>${rt}</h3><p style="margin:0">${rx}</p>${mvh?`<ul class="mvl">${mvh}</ul>`:''}${sth?`<p style="margin:14px 0 0">Theo cách luận cũ, khi có ${mv.length} hào động thì xem thêm hào không động của quẻ biến${st.length>1?', lấy hào dưới làm chính':''}:</p><ul class="mvl">${sth}</ul>`:''}</div>
+ <div class="racts"><button class="btn" id="copy">Chép kết quả</button><button class="btn ghost" id="again">Gieo quẻ khác</button></div>
+ <p class="note" id="cmsg"></p>`;
+ $('res').style.display='block';
+ $('copy').onclick=copyRes;$('again').onclick=()=>{reset();window.scrollTo({top:0,behavior:'smooth'})}}
+function finish(){const q=$('q').value.trim();render(vals.slice(),q);save(vals.slice(),q);setTimeout(()=>$('res').scrollIntoView({behavior:'smooth'}),400)}
+async function copyRes(){const r=last;const t=`Gieo quẻ Kinh Dịch\n${r.q?'Câu hỏi: '+r.q+'\n':''}Quẻ chính: ${r.p.n}. ${r.p.name} (${r.p.full}) – ${LV[r.p.lv]}\n${r.p.y}\nLời khuyên: ${r.p.k}\n${r.c?`Quẻ biến: ${r.c.n}. ${r.c.name} (${r.c.full})\n${r.c.y}\n`:''}${r.rt}: ${r.rx}${r.focus.length?'\nHào cần xem: '+r.focus.join('\n'):''}`;
+ try{await navigator.clipboard.writeText(t);$('cmsg').textContent='Đã chép. Có thể dán vào Zalo, ghi chú…'}catch(e){$('cmsg').textContent='Trình duyệt không cho chép tự động. Hãy bôi đen phần kết quả để chép.'}}
+
+/* lịch sử */
+const KEY='kd-history';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+function save(v,q){const h=load();h.unshift({t:Date.now(),v,q});try{localStorage.setItem(KEY,JSON.stringify(h.slice(0,20)))}catch(e){}drawHist()}
+function drawHist(){const h=load();$('hist').innerHTML=h.length?h.map((e,i)=>{const b=e.v.map(x=>x%2),mv=e.v.some(x=>x==6||x==9),p=hex(numOf(b)),c=mv?hex(numOf(e.v.map(x=>x==6?1:x==9?0:x%2))):null;const d=new Date(e.t);return`<li><button data-i="${i}"><time>${d.toLocaleDateString('vi-VN')} ${d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</time><b>${esc(p.name)}${c?' → '+esc(c.name):''}</b>${e.q?' · '+esc(e.q):''}</button></li>`}).join(''):'<li class="note">Chưa có lần gieo nào.</li>';
+ $('hist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const e=load()[+b.dataset.i];if(!e)return;render(e.v,e.q);$('res').scrollIntoView({behavior:'smooth'})})}
+
+/* tra cứu */
+function drawGrid(f=''){const s=f.trim().toLowerCase();$('grid').innerHTML=Array.from({length:64},(_,i)=>hex(i+1)).filter(h=>!s||(h.name+' '+h.full+' '+h.kw+' '+h.n).toLowerCase().includes(s)).map(h=>`<button data-n="${h.n}"><span class="g" aria-hidden="true">${glyph(h.n)}</span><span>${h.n}. ${esc(h.name)}<small>${esc(h.kw)}</small></span></button>`).join('')||'<p class="note">Không tìm thấy quẻ nào.</p>';
+ $('grid').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('dbody').innerHTML=card(hex(+b.dataset.n),'Tra cứu',[],true);const d=$('dlg');if(d.showModal)d.showModal();else d.setAttribute('open','')})}
+$('find').oninput=e=>drawGrid(e.target.value);
+$('dx').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+drawBuild();drawGrid();drawHist();
+}
+</script>
+</body>
+</html>
